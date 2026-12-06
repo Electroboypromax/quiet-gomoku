@@ -10,6 +10,11 @@ $env:ANDROID_HOME = Join-Path $ProjectRoot ".toolchain\sdk"
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:GRADLE_USER_HOME = Join-Path $ProjectRoot ".gradle-home"
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+# 系统 Temp 目录在当前环境不可写，统一把临时目录放到项目内
+$tmp = Join-Path $ProjectRoot "build\tmp"
+New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+$env:TEMP = $tmp
+$env:TMP = $tmp
 
 & (Join-Path $ProjectRoot ".toolchain\gradle\bin\gradle.bat") ":app:assembleDebug" "--no-daemon" "--console=plain" "-p" $ProjectRoot
 if ($LASTEXITCODE -ne 0) { throw "APK 构建失败" }

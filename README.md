@@ -10,7 +10,7 @@
 
 | 内容 | 位置 |
 | --- | --- |
-| 可安装 APK | `dist/QuietGomoku-1.0-debug.apk`（1,172,586 字节，SHA-256 `67FC5F786222AFE8FB1DADC077A2466378A77AA149E5C56C3C3F85693EF84649`） |
+| 可安装 APK | `dist/QuietGomoku-1.0-debug.apk`（1,172,586 字节，SHA-256 `3C04873A28C8751FB86D4AF02F2C8902C48454A7348AC088A273CD61ABDA74A3`） |
 | APK 构建产物 | `app/build/outputs/apk/debug/app-debug.apk` |
 | 完整 Android 源码 | `app/`（界面/WebView）、`core/`（规则 + 服务器，纯 JVM）、`harness/`（桌面验收工具） |
 | 截图 | `screenshots/`（主机等待页、双方对局、获胜、再来一局、断线提示、退出提示） |
@@ -53,11 +53,12 @@ D:\dsh测试工作区\QuietGomoku\.toolchain\sdk\platform-tools\adb.exe install 
 - 点棋盘交叉点落子；最后一手有红点标记，获胜后红线高亮五连。
 - 顶部显示自己执黑/执白、轮到谁、连接状态。
 - **悔棋**：发起后需对方在页面点「同意」；对方也可以「拒绝」。
-- **认输**：确认后判对方胜。
+- **认输**：点击后出现页面内确认框（确定/取消），确认后判对方胜。
 - **再来一局**：一局结束后发起，对方同意后重开并交换黑白。
-- **退出**（仅主机）：结束后好友页面会显示连接中断/对局结束。
+- **退出**：点击后出现页面内确认框。主机确认后本局立即结束，好友页面显示连接中断；好友确认后只是离开本局页面（主机对局仍在，好友刷新原页面可凭会话令牌回到该局；要换人则需主机退出后重新创建对局）。
 - 好友刷新浏览器：凭 `sessionStorage` 中的随机令牌自动回到原对局。
 - 主机按返回键会先确认是否退出对局；退出即销毁本局，服务器只存在于本次进程内。
+- 认输/退出的确认框都是页面内元素，不依赖浏览器 `window.confirm`（Android WebView 默认会忽略该对话框）。
 
 ## 构建
 
@@ -83,6 +84,7 @@ $env:GRADLE_USER_HOME="D:\dsh测试工作区\QuietGomoku\.gradle-home"
 1. **项目路径含中文**：`gradle.properties` 里设置了 `android.overridePathCheck=true`，否则 AGP 会直接拒绝构建。
 2. **不使用 `~/.android/debug.keystore`**：`app/build.gradle.kts` 里配置了项目内调试签名（`signingConfigs.localDebug`），因为本机沙箱不允许写用户目录。
 3. Gradle 自带 Test Worker 在中文路径下会报 `ClassNotFoundException: GradleWorkerMain`，所以单元测试用 `tools/run_unit_tests.ps1`：先 Gradle 编译测试类，再用 JDK 的 `JUnitCore` 执行。
+4. 本机系统临时目录不可写，`tools/` 下的两个脚本会把 `TEMP`/`TMP` 指向项目内 `build/tmp` 后再构建。
 
 换一台电脑构建需要：JDK 17、Android SDK Platform 34、Build-Tools 34.0.0、Gradle 8.7（项目也生成了 `gradlew`，在有网的机器上可直接用 `.\gradlew :app:assembleDebug`）。
 
@@ -147,7 +149,7 @@ python tools\e2e_browser_test.py
 python tools\check_screenshots.py
 ```
 
-最近一次结果：**单元测试 33/33 通过；浏览器 E2E 12 个场景全部通过**（含加入、落子、占位拒绝、悔棋、五连获胜、再来一局换色、刷新重连、断网恢复、第三名玩家被拒、主机退出提示）。详细结果与已知限制见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)。
+最近一次结果：**单元测试 33/33 通过；浏览器 E2E 16 个场景全部通过**（含加入、落子、占位拒绝、悔棋、五连获胜、再来一局换色、刷新重连、主机认输、好友认输、断网恢复、第三名玩家被拒、主机退出确认）。详细结果与已知限制见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)。
 
 **重要说明**：以上浏览器测试是桌面 Edge 上跑的同一套网页 + 同一套 core 代码，**不等于两台真机在同一 Wi-Fi/热点下的验收**。真机安装、Android WebView 渲染、真实 Wi-Fi 与热点连通性仍需用户用两台手机验证（当前环境没有 Android 设备/模拟器可用）。
 

@@ -20,6 +20,7 @@
     pollInFlight: false,
     errorCount: 0,
     ended: false,
+    confirmKind: null,
     dpr: Math.max(1, window.devicePixelRatio || 1),
     layout: { size: 0, pad: 0, cell: 0 }
   };
@@ -225,7 +226,7 @@
     $('undoBtn').hidden = !(state.status === 'playing' && state.moves > 0 && !state.undoBy);
     $('resignBtn').hidden = state.status !== 'playing';
     $('restartBtn').hidden = state.status !== 'finished' || state.restartBy !== 0;
-    $('exitBtn').hidden = !app.host;
+    $('exitBtn').hidden = false;
 
     var banner = $('banner');
     if (state.status === 'finished') {
@@ -244,25 +245,46 @@
       banner.hidden = true;
     }
 
-    var prompt = $('prompt');
-    var promptText = null;
-    var promptKind = null;
-    if (state.status === 'playing' && state.undoBy && state.undoBy !== state.you) {
-      promptText = '对方申请悔棋';
-      promptKind = 'undo';
-    } else if (state.status === 'finished' && state.restartBy && state.restartBy !== state.you) {
-      promptText = '对方请求再来一局';
-      promptKind = 'restart';
-    }
-    if (promptText) {
-      prompt.hidden = false;
-      prompt.dataset.kind = promptKind;
-      $('promptText').textContent = promptText;
-    } else {
-      prompt.hidden = true;
-    }
+    renderPrompt(state);
 
     drawBoard(state);
+  }
+
+  /**
+   * 确认框统一用页面内元素实现，不依赖 window.confirm：
+   * Android WebView 未设置 WebChromeClient 时 confirm 会被直接忽略，
+   * 导致主机（WebView 内）点“认输/退出”没有反应。
+   */
+  function setPrompt(kind, text, yesLabel, noLabel) {
+    var prompt = $('prompt');
+    prompt.hidden = false;
+    prompt.dataset.kind = kind;
+    $('promptText').textContent = text;
+    $('promptYes').textContent = yesLabel;
+    $('promptNo').textContent = noLabel;
+  }
+
+  function renderPrompt(state) {
+    if (app.confirmKind === 'resign') {
+      setPrompt('confirm-resign', '确定认输？本局判对方获胜。', '确定', '取消');
+      return;
+    }
+    if (app.confirmKind === 'exit') {
+      setPrompt(
+        'confirm-exit',
+        app.host ? '退出后对局立即结束，好友将无法继续下棋。确定退出？' : '确定退出本局？',
+        '确定',
+        '取消'
+      );
+      return;
+    }
+    if (state && state.status === 'playing' && state.undoBy && state.undoBy !== state.you) {
+      setPrompt('undo', '对方申请悔棋', '同意', '拒绝');
+    } else if (state && state.status === 'finished' && state.restartBy && state.restartBy !== state.you) {
+      setPrompt('restart', '对方请求再来一局', '同意', '拒绝');
+    } else {
+      $('prompt').hidden = true;
+    }
   }
 
   function renderInvite() {
@@ -379,6 +401,18 @@
   function respondPrompt(accept) {
     var prompt = $('prompt');
     var kind = prompt.dataset.kind;
+    if (kind === 'confirm-resign') {
+      app.confirmKind = null;
+      prompt.hidden = true;
+      if (accept) post('/api/resign', { t: app.token });
+      return;
+    }
+    if (kind === 'confirm-exit') {
+      app.confirmKind = null;
+      prompt.hidden = true;
+      if (accept) performExit();
+      return;
+    }
     if (!kind || !app.state) return;
     var action = accept ? 'accept' : 'reject';
     post(kind === 'undo' ? '/api/undo' : '/api/restart', { t: app.token, action: action });
@@ -425,9 +459,8 @@
     });
   }
 
-  function exitRoom() {
+  function performExit() {
     if (app.host) {
-      if (!window.confirm('退出后好友将无法继续下棋，确定退出？')) return;
       api('/api/close', { t: app.token }).catch(function () { }).then(function () {
         sessionLost('对局已结束');
       });
@@ -437,6 +470,16 @@
       show('join');
       $('joinStatus').textContent = '已退出对局，可关闭本页面。';
     }
+  }
+
+  function exitRoom() {
+    app.confirmKind = 'exit';
+    renderPrompt(app.state);
+  }
+
+  function requestResign() {
+    app.confirmKind = 'resign';
+    renderPrompt(app.state);
   }
 
   /* ---------------- 启动 ---------------- */
@@ -464,10 +507,7 @@
     $('promptYes').addEventListener('click', function () { respondPrompt(true); });
     $('promptNo').addEventListener('click', function () { respondPrompt(false); });
     $('undoBtn').addEventListener('click', function () { post('/api/undo', { t: app.token, action: 'request' }); });
-    $('resignBtn').addEventListener('click', function () {
-      if (!window.confirm('确定认输？')) return;
-      post('/api/resign', { t: app.token });
-    });
+    $('resignBtn').addEventListener('click', requestResign);
     $('restartBtn').addEventListener('click', function () {
       post('/api/restart', { t: app.token, action: 'request' });
     });

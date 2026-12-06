@@ -5,10 +5,13 @@ import android.app.AlertDialog
 import android.content.res.AssetManager
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.webkit.ConsoleMessage
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -123,6 +126,14 @@ class MainActivity : Activity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 return !request.url.toString().startsWith(allowedPrefix)
+            }
+        }
+        // 页面内的确认框已改为普通 DOM 元素，不依赖 window.confirm；
+        // 这里仍设置 WebChromeClient 以便接管 JS 对话框并把控制台日志转发到 logcat。
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                Log.d("QuietGomoku", message.message())
+                return true
             }
         }
     }

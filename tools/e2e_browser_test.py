@@ -322,7 +322,53 @@ def run():
             runner.click_cell(host, 8, 8)
             runner.wait_kind(guest, 8, 8, "white", "主机的落子同步给刷新后的好友")
 
-            # 10. 好友短暂断网再恢复
+            # 10. 主机认输（页面内确认框，兼容 Android WebView）
+            runner.step("主机认输：页面内确认框生效并判好友获胜")
+            host.locator("#resignBtn").click()
+            runner.wait_visible(host, "#prompt", "主机出现认输确认框")
+            runner.check("确定认输" in runner.text(host, "#promptText"), "主机认输确认框文案")
+            runner.check(runner.text(host, "#promptYes") == "确定", "确认按钮文案应为“确定”")
+            runner.shot(host, "host-resign-confirm.png")
+            screenshots.append("host-resign-confirm.png")
+            host.locator("#promptYes").click()
+            runner.wait_text(host, "#turnText", "对方获胜", "主机认输后判负")
+            runner.wait_text(guest, "#turnText", "你赢了", "好友看到自己获胜")
+            runner.wait_text(host, "#banner", "对方获胜", "主机结算横幅")
+            runner.wait_visible(host, "#restartBtn", "认输后出现再来一局按钮")
+            runner.shot(host, "host-resigned.png")
+            screenshots.append("host-resigned.png")
+
+            # 11. 再来一局：再次交换黑白
+            runner.step("认输后再来一局，双方再次交换黑白")
+            host.locator("#restartBtn").click()
+            runner.wait_visible(guest, "#prompt", "好友收到再来一局确认框")
+            guest.locator("#promptYes").click()
+            runner.wait_text(host, "#colorChip", "执黑", "重新开局后主机执黑")
+            runner.wait_text(guest, "#colorChip", "执白", "重新开局后好友执白")
+            runner.wait_hidden(host, "#banner", "结算横幅消失")
+
+            # 12. 好友认输
+            runner.step("好友认输：页面内确认框生效并判主机获胜")
+            guest.locator("#resignBtn").click()
+            runner.wait_visible(guest, "#prompt", "好友出现认输确认框")
+            runner.check("确定认输" in runner.text(guest, "#promptText"), "好友认输确认框文案")
+            guest.locator("#promptYes").click()
+            runner.wait_text(host, "#turnText", "你赢了", "好友认输后主机获胜")
+            runner.wait_text(guest, "#turnText", "对方获胜", "好友看到自己认输")
+            runner.wait_visible(host, "#restartBtn", "好友认输后出现再来一局按钮")
+
+            # 13. 再来一局：为断网与退出测试准备进行中的对局
+            runner.step("再次再来一局，为断网与退出测试准备进行中的对局")
+            host.locator("#restartBtn").click()
+            runner.wait_visible(guest, "#prompt", "好友收到再来一局确认框")
+            guest.locator("#promptYes").click()
+            runner.wait_text(host, "#colorChip", "执白", "新对局主机执白")
+            runner.wait_text(guest, "#colorChip", "执黑", "新对局好友执黑")
+            runner.wait_kind(host, 0, 0, "empty", "新对局棋盘已清空")
+            runner.shot(host, "host-playing-white.png")
+            screenshots.append("host-playing-white.png")
+
+            # 14. 好友短暂断网再恢复
             runner.step("好友短暂断网，主机显示对方连接中断；恢复后继续对局")
             guest_ctx.set_offline(True)
             wait_until(
@@ -335,10 +381,13 @@ def run():
             guest_ctx.set_offline(False)
             runner.wait_hidden(host, "#banner", "好友恢复后主机提示消失", timeout=12.0)
             runner.wait_text(guest, "#turnText", "轮到你落子", "好友恢复后仍可落子")
-            runner.click_cell(guest, 9, 9)
-            runner.wait_kind(host, 9, 9, "black", "恢复后好友落子同步给主机")
+            runner.click_cell(guest, 7, 7)
+            runner.wait_kind(host, 7, 7, "black", "恢复后好友落子同步给主机")
+            runner.wait_text(host, "#turnText", "轮到你落子", "主机轮到落子")
+            runner.click_cell(host, 8, 8)
+            runner.wait_kind(guest, 8, 8, "white", "主机的落子同步给好友")
 
-            # 11. 第三名玩家被拒绝
+            # 15. 第三名玩家被拒绝
             runner.step("第三名玩家打开邀请链接被拒绝")
             third_ctx = browser_guest.new_context(viewport=VIEWPORT, is_mobile=True, has_touch=True)
             third = third_ctx.new_page()
@@ -348,9 +397,12 @@ def run():
             runner.wait_text(third, "#joinStatus", "对局已满，无法加入。", "第三名玩家看到对局已满")
             third_ctx.close()
 
-            # 12. 主机退出对局，双方都有明确提示
-            runner.step("主机退出对局，好友看到连接中断提示")
+            # 16. 主机退出对局（页面内确认框）
+            runner.step("主机退出对局：页面内确认后双方都有明确提示")
             host.locator("#exitBtn").click()
+            runner.wait_visible(host, "#prompt", "主机出现退出确认框")
+            runner.check("退出" in runner.text(host, "#promptText"), "退出确认框文案")
+            host.locator("#promptYes").click()
             runner.wait_visible(host, "#joinView", "主机回到结束提示页")
             runner.wait_text(host, "#joinStatus", "对局已结束。请返回首页重新创建对局。", "主机看到对局结束提示")
             wait_until(

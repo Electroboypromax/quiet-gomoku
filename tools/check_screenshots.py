@@ -97,7 +97,8 @@ def analyze(name):
     for y in range(min_y, max_y, 2):
         for x in range(min_x, max_x, 2):
             r, g, b = pixels[x, y]
-            if r > 140 and g < 110 and b < 95:
+            # 获胜红线（约 rgb(161,66,48)）；排除木板纹理的棕色 (140,108,70)
+            if r > 150 and g < 100 and b < 90 and r - g > 70:
                 red += 1
     result["board"] = {"width": board_w, "height": board_h, "black": grid["black"], "white": grid["white"], "red": red}
     return result
@@ -124,8 +125,11 @@ def main():
         "host-win.png": {"black": 6, "white": 5, "red_positive": True},
         "guest-win.png": {"black": 6, "white": 5, "red_positive": True},
         "host-restart.png": {"black": 0, "white": 0},
-        "host-opponent-offline.png": {"black": 1, "white": 1},
-        "guest-host-exited.png": {"black": 2, "white": 1},
+        "host-playing-white.png": {"black": 0, "white": 0},
+        "host-resign-confirm.png": {"black": 1, "white": 1},
+        "host-resigned.png": {"black": 1, "white": 1},
+        "host-opponent-offline.png": {"black": 0, "white": 0},
+        "guest-host-exited.png": {"black": 1, "white": 1},
         "host-exited.png": {"board": False},
     }
     failures = []
@@ -148,9 +152,9 @@ def main():
         for color in ("black", "white"):
             if color in expected and board[color] != expected[color]:
                 failures.append(name + ": " + color + " 棋子数 " + str(board[color]) + " != " + str(expected[color]))
-        if expected.get("red_positive") and board["red"] < 200:
+        if expected.get("red_positive") and board["red"] < 150:
             failures.append(name + ": 未检测到获胜红线")
-        if expected.get("red") == 0 and board["red"] > 80:
+        if expected.get("red") == 0 and board["red"] > 30:
             failures.append(name + ": 不应出现红色连线")
 
     dark = qr_pixels("host-waiting.png")

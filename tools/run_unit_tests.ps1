@@ -13,6 +13,11 @@ $env:ANDROID_HOME = Join-Path $ProjectRoot ".toolchain\sdk"
 $env:ANDROID_SDK_ROOT = $env:ANDROID_HOME
 $env:GRADLE_USER_HOME = Join-Path $ProjectRoot ".gradle-home"
 $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+# 系统 Temp 目录在当前环境不可写，统一把临时目录放到项目内
+$tmp = Join-Path $ProjectRoot "build\tmp"
+New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+$env:TEMP = $tmp
+$env:TMP = $tmp
 
 Write-Host "[1/2] 编译测试类..."
 & (Join-Path $ProjectRoot ".toolchain\gradle\bin\gradle.bat") ":core:testClasses" "--no-daemon" "--console=plain" "-p" $ProjectRoot
