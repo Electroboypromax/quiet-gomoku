@@ -12,3 +12,5 @@ harness/build/
 .pytest_cache/
 __pycache__/
 screenshots/_tmp/
+# 演示视频不纳入仓库（140 MB，超过 GitHub 单文件限制；随比赛平台提交）
+*.mp4

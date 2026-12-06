@@ -5,11 +5,13 @@
 - 平台：Android（Kotlin + 原生 Activity + WebView + 内置轻量 HTTP 服务器）
 - 棋盘：15×15，黑先，无禁手，五连及以上获胜，满盘和棋
 - 网络：同一个 Wi-Fi，或主机开手机热点让好友连；全部资源打包进 APK，运行时不访问互联网
+- **源码仓库**：<https://github.com/Electroboypromax/quiet-gomoku>（Public，供评审查阅）
 
 ## 交付物
 
 | 内容 | 位置 |
 | --- | --- |
+| 源码仓库 | <https://github.com/Electroboypromax/quiet-gomoku> |
 | 可安装 APK | `dist/QuietGomoku-1.0-debug.apk`（1,172,586 字节，SHA-256 `3C04873A28C8751FB86D4AF02F2C8902C48454A7348AC088A273CD61ABDA74A3`） |
 | APK 构建产物 | `app/build/outputs/apk/debug/app-debug.apk` |
 | 完整 Android 源码 | `app/`（界面/WebView）、`core/`（规则 + 服务器，纯 JVM）、`harness/`（桌面验收工具） |
@@ -21,15 +23,28 @@
 > APK 是 **debug 签名**（项目内自带调试密钥，`app/quietgomoku-debug.keystore`），
 > 仅供本地安装验收，不能上架应用商店。安装时如提示“未知来源”，允许即可。
 > 最低 Android 8.0（API 26），目标 API 34。
+>
+> 仓库不包含本机开发用的工具链（`.toolchain/`，约 1.6 GB）和 Gradle 缓存（`.gradle-home/`）；
+> 构建方法见下文「构建」，评审也可以直接下载 `dist/` 里的 APK 体验，无需构建。
+
+## 评审快速查看
+
+- **规则与状态机**：`core/src/main/kotlin/com/quietgomoku/core/Game.kt`
+- **HTTP 服务器与接口**：`core/.../Net.kt`、`core/.../Api.kt`
+- **Android 外壳与 WebView 安全边界**：`app/src/main/java/com/quietgomoku/app/MainActivity.kt`
+- **网页界面**：`app/src/main/assets/www/`（`index.html` / `style.css` / `app.js`）
+- **测试证据**：33 个单元测试（`core/src/test/kotlin/`）、16 步浏览器 E2E（`tools/e2e_browser_test.py`）、截图像素校验（`tools/check_screenshots.py`），结果汇总见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)
+- **演示视频**：随比赛平台提交（≤3 分钟），不放入仓库
 
 ## 快速开始
 
 ### 1. 安装
 
-用数据线或文件传输把 APK 拷到手机后安装，或手机已连电脑并开启 USB 调试时：
+用数据线或文件传输把 APK 拷到手机后安装；手机已连电脑并开启 USB 调试时，在仓库根目录执行：
 
 ```powershell
-D:\dsh测试工作区\QuietGomoku\.toolchain\sdk\platform-tools\adb.exe install -r D:\dsh测试工作区\QuietGomoku\dist\QuietGomoku-1.0-debug.apk
+# adb 来自 Android SDK 的 platform-tools
+adb install -r dist/QuietGomoku-1.0-debug.apk
 ```
 
 ### 2. 开一局
@@ -63,31 +78,36 @@ D:\dsh测试工作区\QuietGomoku\.toolchain\sdk\platform-tools\adb.exe install 
 
 ## 构建
 
-项目自带完整工具链（`.toolchain/`：Temurin JDK 17、Gradle 8.7、Android SDK 34），依赖已缓存在 `.gradle-home/`，因此本机重新构建不需要再联网。
+仓库不包含本机开发用的工具链和 Gradle 缓存，评审/其他人构建需要自备：
+
+- JDK 17（Temurin / OpenJDK 均可）
+- Android SDK Platform 34、Build-Tools 34.0.0
+- 首次构建需联网下载 Gradle 8.7 与 Maven 依赖（仓库带有 `gradlew` wrapper）
 
 ```powershell
-cd D:\dsh测试工作区\QuietGomoku
-powershell -ExecutionPolicy Bypass -File tools\build_apk.ps1
+# Windows
+.\gradlew.bat :app:assembleDebug
+
+# macOS / Linux
+./gradlew :app:assembleDebug
 ```
 
-脚本会构建并复制 APK 到 `dist/`。手动构建等价于：
+产物为 `app/build/outputs/apk/debug/app-debug.apk`。不构建也可以直接安装 `dist/QuietGomoku-1.0-debug.apk`。
+
+本机开发（Windows 中文路径、无 Android Studio）使用项目内 `.toolchain/` 和两个辅助脚本，
+换机器时若没有该目录，请用上面的 `gradlew`：
 
 ```powershell
-$env:JAVA_HOME="D:\dsh测试工作区\QuietGomoku\.toolchain\jdk"
-$env:ANDROID_HOME="D:\dsh测试工作区\QuietGomoku\.toolchain\sdk"
-$env:ANDROID_SDK_ROOT=$env:ANDROID_HOME
-$env:GRADLE_USER_HOME="D:\dsh测试工作区\QuietGomoku\.gradle-home"
-.\.toolchain\gradle\bin\gradle.bat :app:assembleDebug --no-daemon -p .
+powershell -ExecutionPolicy Bypass -File tools\build_apk.ps1   # 构建并复制到 dist/
+powershell -ExecutionPolicy Bypass -File tools\run_unit_tests.ps1
 ```
 
-本项目构建环境有两个已知的本地适配（都已在配置里处理，换机器时注意）：
+为适配本机环境，仓库里已处理以下问题：
 
-1. **项目路径含中文**：`gradle.properties` 里设置了 `android.overridePathCheck=true`，否则 AGP 会直接拒绝构建。
-2. **不使用 `~/.android/debug.keystore`**：`app/build.gradle.kts` 里配置了项目内调试签名（`signingConfigs.localDebug`），因为本机沙箱不允许写用户目录。
-3. Gradle 自带 Test Worker 在中文路径下会报 `ClassNotFoundException: GradleWorkerMain`，所以单元测试用 `tools/run_unit_tests.ps1`：先 Gradle 编译测试类，再用 JDK 的 `JUnitCore` 执行。
-4. 本机系统临时目录不可写，`tools/` 下的两个脚本会把 `TEMP`/`TMP` 指向项目内 `build/tmp` 后再构建。
-
-换一台电脑构建需要：JDK 17、Android SDK Platform 34、Build-Tools 34.0.0、Gradle 8.7（项目也生成了 `gradlew`，在有网的机器上可直接用 `.\gradlew :app:assembleDebug`）。
+1. **项目路径含中文**：`gradle.properties` 中 `android.overridePathCheck=true`，否则 AGP 拒绝构建。
+2. **不使用 `~/.android/debug.keystore`**：`app/build.gradle.kts` 配置了项目内调试签名 `app/quietgomoku-debug.keystore`（仅调试用，不是发布密钥）。
+3. 中文路径下 Gradle 自带 Test Worker 报 `ClassNotFoundException: GradleWorkerMain`，单元测试脚本改为「Gradle 编译测试类 + JDK `JUnitCore` 执行」。
+4. 系统临时目录不可写时，两个辅助脚本会把 `TEMP`/`TMP` 指向项目内 `build/tmp`。
 
 ## 项目结构
 
@@ -109,9 +129,14 @@ QuietGomoku/
 │  ├─ build_apk.ps1              构建 APK
 │  ├─ run_unit_tests.ps1         运行单元测试
 │  ├─ e2e_browser_test.py        两个浏览器窗口跑完整联机流程（Playwright + Edge）
-│  └─ check_screenshots.py       对截图做像素级校验（棋子数、获胜红线、二维码）
-├─ screenshots/                  真实浏览器截图（390×844@2x）
-└─ docs/TEST_REPORT.md
+│  ├─ check_screenshots.py       对截图做像素级校验（棋子数、获胜红线、二维码）
+│  ├─ make_pitch_deck.py         生成参赛展示 PPT
+│  └─ check_pitch_deck.py        校验 PPT（页数、图片、占位框、文本溢出）
+├─ screenshots/                  真实浏览器截图（390×844@2x，演示视频不入库）
+├─ dist/                         可安装 APK 与参赛 PPT（交付物）
+└─ docs/
+   ├─ TEST_REPORT.md             单元测试 + 浏览器 E2E + 截图校验结果
+   └─ 参赛提交说明.md             提交文案、PPT 页面说明、视频分镜、检查清单
 ```
 
 ## 技术要点
@@ -172,4 +197,5 @@ python tools\check_screenshots.py
 
 ## 状态
 
-本地交付：源码 + 可安装 APK + 文档 + 截图。未上架应用商店、未做公网部署、未推送远程仓库。
+源码已托管到 GitHub Public 仓库供评审查阅：<https://github.com/Electroboypromax/quiet-gomoku>。
+演示视频随比赛平台提交（不在仓库内）；未上架应用商店、未做公网部署。
