@@ -14,3 +14,9 @@ __pycache__/
 screenshots/_tmp/
 # 演示视频不纳入仓库（140 MB，超过 GitHub 单文件限制；随比赛平台提交）
 *.mp4
+# 本地交付物与内部提交文档不纳入公开仓库（APK 见 GitHub Releases，PPT/视频随比赛平台提交）
+dist/
+docs/参赛提交说明.md
+docs/GitHub上传指南.md
+tools/make_pitch_deck.py
+tools/check_pitch_deck.py

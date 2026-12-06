@@ -12,21 +12,18 @@
 | 内容 | 位置 |
 | --- | --- |
 | 源码仓库 | <https://github.com/Electroboypromax/quiet-gomoku> |
-| 可安装 APK | `dist/QuietGomoku-1.0-debug.apk`（1,172,586 字节，SHA-256 `3C04873A28C8751FB86D4AF02F2C8902C48454A7348AC088A273CD61ABDA74A3`） |
-| APK 构建产物 | `app/build/outputs/apk/debug/app-debug.apk` |
+| 可安装 APK | [Releases v1.0.0](https://github.com/Electroboypromax/quiet-gomoku/releases/tag/v1.0.0) 页面的 `QuietGomoku-1.0.apk`（debug 签名，约 1.12 MB） |
 | 完整 Android 源码 | `app/`（界面/WebView）、`core/`（规则 + 服务器，纯 JVM）、`harness/`（桌面验收工具） |
 | 截图 | `screenshots/`（主机等待页、双方对局、获胜、再来一局、断线提示、退出确认、认输确认） |
-| 参赛展示 PPT | `dist/闲弈QuietGomoku-参赛展示.pptx`（10 页，第 5 页留真机照片占位）+ [`docs/参赛提交说明.md`](docs/参赛提交说明.md)（文案、视频分镜、检查清单） |
 | 测试报告 | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
-| 上传与评委访问 | [`docs/GitHub上传指南.md`](docs/GitHub上传指南.md) |
 | 第三方组件 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 > APK 是 **debug 签名**（项目内自带调试密钥，`app/quietgomoku-debug.keystore`），
 > 仅供本地安装验收，不能上架应用商店。安装时如提示“未知来源”，允许即可。
 > 最低 Android 8.0（API 26），目标 API 34。
 >
-> 仓库不包含本机开发用的工具链（`.toolchain/`，约 1.6 GB）和 Gradle 缓存（`.gradle-home/`）；
-> 构建方法见下文「构建」，评审也可以直接下载 `dist/` 里的 APK 体验，无需构建。
+> 仓库只保留源码、构建配置、测试与文档：**不包含**预编译 APK（见 Releases）、
+> 展示 PPT、演示视频、本机开发工具链与 Gradle 缓存。展示 PPT 与演示视频随比赛平台提交。
 
 ## 评审快速查看
 
@@ -41,11 +38,11 @@
 
 ### 1. 安装
 
-用数据线或文件传输把 APK 拷到手机后安装；手机已连电脑并开启 USB 调试时，在仓库根目录执行：
+用数据线或文件传输把 APK 拷到手机后安装；手机已连电脑并开启 USB 调试时，在 APK 所在目录执行：
 
 ```powershell
-# adb 来自 Android SDK 的 platform-tools
-adb install -r dist/QuietGomoku-1.0-debug.apk
+# APK 从 Releases 页下载：https://github.com/Electroboypromax/quiet-gomoku/releases
+adb install -r QuietGomoku-1.0.apk
 ```
 
 ### 2. 开一局
@@ -93,13 +90,13 @@ adb install -r dist/QuietGomoku-1.0-debug.apk
 ./gradlew :app:assembleDebug
 ```
 
-产物为 `app/build/outputs/apk/debug/app-debug.apk`。不构建也可以直接安装 `dist/QuietGomoku-1.0-debug.apk`。
+产物为 `app/build/outputs/apk/debug/app-debug.apk`。不构建也可以直接从 [Releases](https://github.com/Electroboypromax/quiet-gomoku/releases) 下载 APK 安装。
 
 本机开发（Windows 中文路径、无 Android Studio）使用项目内 `.toolchain/` 和两个辅助脚本，
 换机器时若没有该目录，请用上面的 `gradlew`：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\build_apk.ps1   # 构建并复制到 dist/
+powershell -ExecutionPolicy Bypass -File tools\build_apk.ps1   # 构建 APK
 powershell -ExecutionPolicy Bypass -File tools\run_unit_tests.ps1
 ```
 
@@ -130,14 +127,10 @@ QuietGomoku/
 │  ├─ build_apk.ps1              构建 APK
 │  ├─ run_unit_tests.ps1         运行单元测试
 │  ├─ e2e_browser_test.py        两个浏览器窗口跑完整联机流程（Playwright + Edge）
-│  ├─ check_screenshots.py       对截图做像素级校验（棋子数、获胜红线、二维码）
-│  ├─ make_pitch_deck.py         生成参赛展示 PPT
-│  └─ check_pitch_deck.py        校验 PPT（页数、图片、占位框、文本溢出）
-├─ screenshots/                  真实浏览器截图（390×844@2x，演示视频不入库）
-├─ dist/                         可安装 APK 与参赛 PPT（交付物）
+│  └─ check_screenshots.py       对截图做像素级校验（棋子数、获胜红线、二维码）
+├─ screenshots/                  真实浏览器截图（390×844@2x）
 └─ docs/
-   ├─ TEST_REPORT.md             单元测试 + 浏览器 E2E + 截图校验结果
-   └─ 参赛提交说明.md             提交文案、PPT 页面说明、视频分镜、检查清单
+   └─ TEST_REPORT.md             单元测试 + 浏览器 E2E + 截图校验结果
 ```
 
 ## 技术要点
@@ -199,4 +192,5 @@ python tools\check_screenshots.py
 ## 状态
 
 源码已托管到 GitHub Public 仓库供评审查阅：<https://github.com/Electroboypromax/quiet-gomoku>。
-演示视频随比赛平台提交（不在仓库内）；未上架应用商店、未做公网部署。
+可安装 APK 见仓库 [Releases](https://github.com/Electroboypromax/quiet-gomoku/releases)；展示 PPT 与演示视频随比赛平台提交，不在仓库内。
+未上架应用商店、未做公网部署。
