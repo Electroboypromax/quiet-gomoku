@@ -47,12 +47,7 @@
 
 ### 1. 安装
 
-用数据线或文件传输把 APK 拷到手机后安装；手机已连电脑并开启 USB 调试时，在 APK 所在目录执行：
-
-```powershell
-# APK 从 Releases 页下载：https://github.com/Electroboypromax/quiet-gomoku/releases
-adb install -r QuietGomoku-1.0.apk
-```
+用数据线或文件传输把 APK 拷到手机后安装
 
 ### 2. 开一局
 
