@@ -13,7 +13,8 @@
 | 可安装 APK | `dist/QuietGomoku-1.0-debug.apk`（1,172,586 字节，SHA-256 `3C04873A28C8751FB86D4AF02F2C8902C48454A7348AC088A273CD61ABDA74A3`） |
 | APK 构建产物 | `app/build/outputs/apk/debug/app-debug.apk` |
 | 完整 Android 源码 | `app/`（界面/WebView）、`core/`（规则 + 服务器，纯 JVM）、`harness/`（桌面验收工具） |
-| 截图 | `screenshots/`（主机等待页、双方对局、获胜、再来一局、断线提示、退出提示） |
+| 截图 | `screenshots/`（主机等待页、双方对局、获胜、再来一局、断线提示、退出确认、认输确认） |
+| 参赛展示 PPT | `dist/闲弈QuietGomoku-参赛展示.pptx`（10 页，第 5 页留真机照片占位）+ [`docs/参赛提交说明.md`](docs/参赛提交说明.md)（文案、视频分镜、检查清单） |
 | 测试报告 | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
 | 第三方组件 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
