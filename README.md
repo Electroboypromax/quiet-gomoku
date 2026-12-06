@@ -18,6 +18,7 @@
 | 截图 | `screenshots/`（主机等待页、双方对局、获胜、再来一局、断线提示、退出确认、认输确认） |
 | 参赛展示 PPT | `dist/闲弈QuietGomoku-参赛展示.pptx`（10 页，第 5 页留真机照片占位）+ [`docs/参赛提交说明.md`](docs/参赛提交说明.md)（文案、视频分镜、检查清单） |
 | 测试报告 | [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md) |
+| 上传与评委访问 | [`docs/GitHub上传指南.md`](docs/GitHub上传指南.md) |
 | 第三方组件 | [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) |
 
 > APK 是 **debug 签名**（项目内自带调试密钥，`app/quietgomoku-debug.keystore`），
