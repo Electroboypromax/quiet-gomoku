@@ -34,6 +34,15 @@
 - **测试证据**：33 个单元测试（`core/src/test/kotlin/`）、16 步浏览器 E2E（`tools/e2e_browser_test.py`）、截图像素校验（`tools/check_screenshots.py`），结果汇总见 [`docs/TEST_REPORT.md`](docs/TEST_REPORT.md)
 - **演示视频**：随比赛平台提交（≤3 分钟），不放入仓库
 
+## 运行效果
+
+| 主机创建对局 | 好友浏览器加入并获胜 |
+| --- | --- |
+| <img src="screenshots/host-waiting.png" width="270" alt="主机等待页：二维码与邀请链接"> | <img src="screenshots/guest-win.png" width="270" alt="好友端获胜：最后一手红点与五连红线"> |
+| 主机端还有热点提示：「无法连接？请尝试使用手机热点」 | 好友无需安装，扫码后用浏览器直接加入 |
+
+> 截图为真实运行的网页界面（390×844@2x）；真机安装与两台手机联机验收请以实际体验为准。
+
 ## 快速开始
 
 ### 1. 安装
