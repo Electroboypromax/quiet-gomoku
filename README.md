@@ -192,9 +192,3 @@ python tools\check_screenshots.py
 - ZXing core 3.5.3（二维码矩阵，Apache-2.0）
 - Kotlin 标准库（Apache-2.0）
 - 详见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
-
-## 状态
-
-源码已托管到 GitHub Public 仓库供评审查阅：<https://github.com/Electroboypromax/quiet-gomoku>。
-可安装 APK 见仓库 [Releases](https://github.com/Electroboypromax/quiet-gomoku/releases)；展示 PPT 与演示视频随比赛平台提交，不在仓库内。
-未上架应用商店、未做公网部署。
