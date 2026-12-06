@@ -1,0 +1,14 @@
+.gradle/
+.gradle-home/
+build/
+local.properties
+.toolchain/
+app/build/
+core/build/
+harness/build/
+.idea/
+*.iml
+*.log
+.pytest_cache/
+__pycache__/
+screenshots/_tmp/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">闲弈</string>
+    <string name="create_room">创建对局</string>
+    <string name="home_hint">两部手机连同一个 Wi-Fi，或由本机开启热点让好友连接。</string>
+    <string name="exit_confirm_title">结束对局？</string>
+    <string name="exit_confirm_message">退出后好友将无法继续下棋。</string>
+    <string name="exit">退出</string>
+    <string name="cancel">取消</string>
+    <string name="server_start_failed">无法启动对局服务：</string>
+</resources>

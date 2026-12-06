@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 棋盘底：暖木色圆角方块 -->
+    <path
+        android:fillColor="#E4C795"
+        android:pathData="M26,26h56a6,6 0 0 1 6,6v50a6,6 0 0 1 -6,6h-56a6,6 0 0 1 -6,-6v-50a6,6 0 0 1 6,-6z" />
+
+    <!-- 网格线 -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,36h36 M36,50h36 M36,64h36 M36,78h36 M36,36v42 M50,36v42 M64,36v42 M78,36v42"
+        android:strokeColor="#7A5C36"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+
+    <!-- 黑子 -->
+    <path
+        android:fillColor="#1F1F1F"
+        android:pathData="M50,43a7,7 0 1 0 0.01,0z" />
+    <!-- 黑子高光 -->
+    <path
+        android:fillColor="#3D3D3D"
+        android:pathData="M47,40a2.2,2.2 0 1 0 0.01,0z" />
+
+    <!-- 白子 -->
+    <path
+        android:fillColor="#FAFAF7"
+        android:pathData="M64,71a7,7 0 1 0 0.01,0z"
+        android:strokeColor="#9C8B6E"
+        android:strokeWidth="0.8" />
+
+    <!-- 最新一手标记 -->
+    <path
+        android:fillColor="#B4442F"
+        android:pathData="M50,43a1.4,1.4 0 1 0 0.01,0z" />
+</vector>
